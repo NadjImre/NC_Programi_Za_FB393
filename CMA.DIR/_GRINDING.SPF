@@ -1,0 +1,38 @@
+PROC _GRINDING(STRING[32] BRTOC ,INT Izlazi ,INT NACBRUSVAR ,INT SMER ,REAL PREC0VAR ,REAL PREC1VAR ,REAL POZZ1 ,REAL POZZ2 ,REAL DuzinaKonusa ,Real UgaoKonusa ,REAL VAR15 ,REAL VAR16 ,INT DefKonusa ,INT OBLIK ,INT BRZINA ,INT HLADJENJEVAR , int ODSKOK ,real PRECODSKOK ,STRING[100] KOMENT )
+
+Def Real Izlaz1, Izlaz2
+
+BRUS[0]=nacbrusvar
+brussmer[0]=smer
+prec[0,0]=prec0var
+prec[0,1]=prec1var
+pozz[0,0]=pozz1
+pozz[0,1]=pozz2
+;mer_brus[0]=brojmer
+;mer_brus_z[0]=brojmerz
+korx[0]=var15
+korz[0]=var16
+;kordsys[0]=kordsysvar
+oblikam[0]=oblik
+brzkam[0]=brzina
+komentar[0]=koment
+odskok_skroz[0]=odskok 
+odskok_brus[0]=precodskok
+
+If (NacBrusVar<>400)
+sh000
+Else
+Izlaz1 = (Izlazi mod 1000) /10
+Izlaz2 = (Trunc(Izlazi /1000) mod 1000) / 10
+_Copy_Grinding_Data(3)
+Prec[3,0]=Prec[0,0]+2*Izlaz1*tan(UgaoKonusa)
+Prec[3,1]=Prec[0,1]+2*(duzkon[0]-Izlaz2)*tan(UgaoKonusa)
+Pozz[3,0]=Pozz[0,0]-duzkon[0]+Izlaz1
+Pozz[3,1]=Pozz[0,1]-Izlaz2
+m00
+stopre
+sh000(3)
+Endif
+M17
+
+

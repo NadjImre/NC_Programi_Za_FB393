@@ -1,0 +1,8 @@
+
+_APPROACH("KRUG_UNUT",1,0,2,0,0,0,0,0,0,0)
+
+;NCG#poravnavanje1#cporavnavanje3.com#NCCODE3#*NCG;*RO*;*HD*
+;#9#1#6#1#3#2#3#1#2#1#1#1#1#1#1#1#1#2#0#1##*NCG;*RO*;*HD*
+_PLANE_DRESSING2("KRUG_UNUT",1,"ALMAZ1",2,100,30,300,0,10,0,0,0,0,3,5,0,0,12,1,"")
+;#END#*NCG;*RO*;*HD*
+M17

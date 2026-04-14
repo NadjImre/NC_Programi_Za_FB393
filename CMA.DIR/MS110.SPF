@@ -1,0 +1,25 @@
+proc ms110(string[32] alat,int ivica,real duz_mer,real brz_mer,real nom_poz)
+
+def int brsonde
+def real zpos
+def int numsonde=1
+
+g18
+stopre
+if(brz_mer<0)
+  brz_mer=-brz_mer
+  numsonde=2
+endif
+brsonde=gett(alat)
+g500
+zpos=$aa_iw[z]
+G1 z=zpos+duz_mer MEAS=NUMSONDE F=brz_mer
+IF($AC_MEA[NUMSONDE]==0) GOTOF GRESKA
+$tc_dp5[brsonde,ivica]=$AA_MM[z]-nom_poz
+g1 z=zpos
+m17
+
+greska:
+
+m17
+

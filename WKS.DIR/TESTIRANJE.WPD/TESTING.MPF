@@ -1,0 +1,9 @@
+
+;NCG#poravnavanje_setup#cporavnavanje2.com#NCCODE3#*NCG;*RO*;*HD*
+;##1#1#1#8#4#4#*NCG;*RO*;*HD*
+_DRESSING_SETUP("TEST_ABR",1,0.12,0.02,1,1)
+;#END#*NCG;*RO*;*HD*
+;NCG#brusenjeAbriht#cbrusenje2.com#NCCODE2#*NCG;*RO*;*HD*
+;#5#1#3#1#1#1#1#1#1#1#1##1##1#1#1#1#2#2#11#0##*NCG;*RO*;*HD*
+_GRINDING_DRESSING("krug1",1,100,0,8,8,0,0,0,0,0,0,0,0,2,0,10,12,"TEST_PRILAZ","")
+;#END#*NCG;*RO*;*HD*

@@ -1,0 +1,8 @@
+TEST=1
+
+_APPROACH("KAMEN",1,0,1,0,0,0,0,0,0,0)
+;NCG#KorisnickiProfil#cporavnavanje3.com#NCCODE3#*NCG;*RO*;*HD*
+;#5#1#8#1#1#10#1#1#2#4#2#1#5#1#1#1#2#1#1#0##*NCG;*RO*;*HD*
+_USER_DRESSING("KAMEN",1,"DIJAMANT",1,2,"STEPENCA12",5,90,0.04,25,0,0,12,0,0+0,-0.35,3,5,"")
+;#END#*NCG;*RO*;*HD*
+M17

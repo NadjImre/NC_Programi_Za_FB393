@@ -1,0 +1,10 @@
+PROC SH640
+;FB274 - jul.2019
+;FB271 i FB272
+
+MSG("zvucna sonda")
+impuls_glave[4]=$aa_iw[x]
+
+M17
+
+

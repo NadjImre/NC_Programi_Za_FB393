@@ -1,0 +1,24 @@
+proc ms100(string[32] alat,int ivica, real duz_mer,real brz_mer,real nom_prec)
+
+def int brsonde
+def real xpos
+def int numsonde=1
+g18
+stopre
+if(brz_mer<0)
+  brz_mer=-brz_mer
+  numsonde=2
+endif
+brsonde=gett(alat)
+g500
+xpos=$aa_iw[x]
+G1 X=xpos-duz_mer MEAS=NUMSONDE F=brz_mer
+IF($AC_MEA[1]==0) GOTOF GRESKA
+$tc_dp4[brsonde,ivica]=$AA_MM[x]-0.5*nom_prec
+g1 x=xpos
+m17
+
+greska:
+
+m17
+

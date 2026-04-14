@@ -1,0 +1,108 @@
+PROC SM400(INT BROJ,INT SVE,INT SMERB,REAL UNUT)
+;oscilacije cilindricno i konusno
+;sa mernom glavom
+;mart 2024 sa masine FB381
+
+DEF INT MM,JJ
+DEF REAL DD,izbrus
+;prilaz i start kamena
+ZV400(broj)
+ZV500(BROJ,2*UNUT,0,BROB[BROJ,3],SVE)
+
+;nulovanje parametara glave
+impuls_glave[3]=0
+impuls_glave[2]=0
+impuls_glave[1]=0
+impuls_glave[0]=0   
+
+;merna glava napred
+;M=mer_brus[broj]
+
+R8=3
+CLRINT(8)
+ID=1 WHEN $A_IN[1]==1 DO $R8=0
+ID=2 WHEN $A_IN[2]==1 DO $R8=1
+ID=3 WHEN $A_IN[3]==1 DO $R8=2
+
+STOPRE
+;prekid
+SETINT(8) PRIO=1 SH602
+;podesavanje promenljivih
+MM=0 ; strana brusenja
+JJ=2 ; faza brusenja
+DD=DODB[broj,jj] ; dodatak brusenja
+;za pracenje
+G0 XV=DD
+;glavna petlja
+FAZA:
+;broj izbrusavanja za fazu
+    izbrus = izbr[broj,jj];
+;broj obrtaja radnog predmeta
+    S=BROB[BROJ,jj] 
+;poruka ako je faza grubo brušenje
+    if (JJ==2) 
+	   MSG("$66001"<<"-"<<komentar[broj]) ;grubo brusenje
+	endif
+;poruka ako je faza fino brusenje
+	if (JJ==1)
+	   MSG("$66002"<<"-"<<komentar[broj]) ;fino brusenje
+	endif
+;poruka ako je faza zavrsno brusenje
+	if (JJ==0)
+	   MSG("$66003"<<"-"<<komentar[broj]) ;zavrsno brusenje
+	endif 
+;petlja za fazu brusenja
+PROLAZ:
+STOPRE
+;ako je dodatak manji od -dodatak za fino kraj brusenja
+    if (dd < -DodB[Broj,1]) gotof kraj
+;ako je merna glava okinula kraj faze brusenja
+    if (R8<=jj) gotof izlaz
+;da li smo u prvoj ili drugoj tački brusenja 0 - prva , 1 - druga
+    if (mm==0) 
+;da li ima primicanja u prvoj 
+	   if (Prim[broj,jj]<=0) 
+;ako ima spanuj
+          DD = DD - KORAK[broj,jj]
+	    endif
+    else 
+;ako je druga tacak
+	   if (Prim[broj,jj]>=0)
+;ako ima primicanja u drugoj 
+          DD = DD - KORAK[broj,jj]
+	    endif	   
+	endif
+;spanovanje
+    G1 X=2*UNUT*PREC[broj,mm]+DD XV=2*UNUT*DD F=BRZU[BROJ,3]
+;promeni mm
+	MM=(MM+1) MOD 2	
+;pređi na suprotnu stranu sa kamenom
+    G1 X=2*UNUT*PREC[broj,mm]+DD Z=POZZ[broj,mm] F=BRZO[Broj,jj]
+;proveri da li ima zadrzavanja na kraju
+    if (ZADR[broj,2*jj-mm+1]>0) 
+;ako ima zadrzi
+	    G4 F=ZADR[broj,2*jj-mm+1]
+	endif
+;sledeći prolaz
+gotob PROLAZ
+IZLAZ:
+STOPRE
+;smanji fazu za 1
+JJ=JJ-1
+;proveri da li ima još brusenja 
+if (jj>=0) gotob FAZA
+;ako nema kraj
+KRAJ:
+;da li treba korekcija na osnovu merne glave
+;ako treba upisi 
+If((Mer_Brus_Z[broj]==0) AND (IMPULS_GLAVE[0]<>0))
+  $P_UIFR[KORDSYS[Broj]-1,X,TR]=$P_UIFR[KORDSYS[Broj]-1,X,TR]+0.5*(Impuls_Glave[0]-Prec[Broj,0])
+  msg("$66023")
+Endif
+
+msg("")
+;vracamo se nazad
+G01 X=PREKIDX XV=DODB[BROJ,3] F=BRZU[BROJ,3]
+;i zavrsavamo
+m17
+

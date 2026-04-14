@@ -1,0 +1,312 @@
+PROC  AL001 (INT BROJ)
+;dressin of the weel sides and diameter
+
+DEF INT BROJAC ;  
+DEF INT G_TOC=1   ; korinatni sistem u kojem se abrihtuje 
+DEF INT G_KOM   ; kordinatni sistem komada
+DEF INT PRAVAC  ; pravac abrihtovanja 1 sa leva u desno -1 s desna u levo
+DEF INT BRTOC,brdia   ; broj tocila
+DEF REAL ZKON,XKON
+DEF REAL UNUT   ; unutrasnje ili spoljno abrihtovanje
+DEF INT NACIN   ; nacin poravnavanja
+Def REAL SPANX  ; span po X  =0.5 osim za abrihtovanje cela 
+Def REAL SPANZ  ; span po Z =0 ako se sapnuje samo po precniku
+DEF REAL ZPOCETAK ; pocetna tacka po Z
+DEF STRING[100] NAZPROG
+def int rolik;
+def int DToc,DToc2, Dabriht, DAbriht2
+
+IF((BROJ<0) OR (BROJ>89))
+  SETAL(65017,<<(BROJ))
+  M17
+ENDIF
+
+;preuzimanje rednog broja tocila
+BRTOC = GETT(NazivToc_A[BROJ])
+IF (BRTOC<=0) 
+   MSG("TOCILO NIJE DEFINISANO"<<NazivToc_A[BROJ])
+ENDIF
+BRDIA = GETT(NazivAbriht[BROJ])
+IF (BRDIA<=0) 
+   MSG("ABRIHTER NIJE DEFINISAN"<<NazivAbriht[BROJ])
+ENDIF
+Dtoc = BrojIviceToc_A[Broj]
+Dtoc2 = BrojIviceToc_A[Broj+1]
+DAbriht = BrojIviceAbriht[Broj]
+DAbriht2 = BrojIviceAbriht[Broj+1]
+
+;preuzimanje nacina poravnavanja
+NACIN = NACIN_A[BROj]
+IF ( (NACIN<=0) OR (NACIN>63) )
+   SETAL(65016, <<(BROJ+1))
+   M17
+ENDIF
+
+;iskljucivanje rotacija i translacija
+TRANS
+
+;preuzimane spoljno/unutarnje
+UNUT=1 PREKIDU=FALSE
+IF (OBLIKAM_A[BRoj]<>0)
+   UNUT=-1 PREKIDU=TRUE;AKO SE BRUSI SA DESNE STRANE UNUT TREBA DA JE -1
+ENDIF
+
+ZV000(Broj,1)
+
+rolik=M_ROLIK_STOP
+IF (($TC_DP1[BRDIA,DAbriht]==494) OR ($TC_DP1[BRDIA,DAbriht]==496))
+;rolna
+   IF (TEST<>0)
+      rolik=M_ROLIK_START
+   ENDIF
+ENDIF
+
+;spanovanje po osama 
+SPANX=UNUT*KorakX[BROJ]
+SPANZ=KORAKZ[BROJ]
+
+;mesto za pocetak i odskok
+PREKIDXA=UNUT*PODHODX[BROJ]
+
+;program za odskok
+SETINT(8) PRIO=1 AL601
+;provera koliko komada ima do abrihtovanja 
+PREOSTALO[BROJ]=PREOSTALO[BROJ]-1
+IF (PREOSTALO[BROJ]>0) GOTOF KRAJ
+;provera precnika i sirine tocila
+IF ((abs($TC_DP3[BRTOC,DToc]-BROJPROL[BROJ]*SPANX))<=$TC_TPG3[BRTOC]) GOTOF greska
+IF (($TC_TPG5[BRTOC]-BROJPROL[BROJ]*ABS(SPANZ))<=$TC_TPG4[BRTOC]) GOTOF greska
+
+;abrihtovanje krece
+msg("$66005"<<"-"<<komentar_a[broj])
+PREOSTALO[BROJ]=KOMADA[BROJ]
+;podesavanje ravni i kordinata po precniku
+G18 G500 DIAMON
+STOPRE
+;izbor alata i postavljanje pocetne tacke
+;da li abrihtujemo sa leve strane
+if ( (Nacin b_and 7 ) <> 0)
+   ;Pocetna tacka
+   ;da li radimo samo celo
+   if ((Nacin b_and 7 ) == 2)
+      ZPOCETAK=PODHODZ[BROJ]
+   else ; ako radimo i precnik
+      ZPOCETAK=-(PODHODZ[BROJ]+$TC_TPG5[BRTOC]) 
+   endif
+   PREKIDZA=PODHODZ[BROJ]
+   ;kamen
+   Trans X=$TC_DP3[BRTOC,DToc]/2 Z=$TC_DP4[BRTOC,DToc]
+   ;izbor alata
+   T=NazivAbriht[Broj] D=DAbriht
+else ; radimo samo desnu stranu
+   ;Pocetna tacka
+   ;da li radimo samo celo
+   if (Nacin == 16)
+      ZPOCETAK=-PODHODZ[BROJ]
+   else ; ako radimo i precnik
+      ZPOCETAK=(PODHODZ[BROJ]+$TC_TPG5[BRTOC])
+   endif
+   PREKIDZA=-PODHODZ[BROJ] 
+   ;kamen
+   Trans X=$TC_DP3[BRTOC,DToc2]/2 Z=$TC_DP4[BRTOC,DToc2]
+   ;izbor alata
+   T=NazivAbriht[Broj] D=DAbriht2
+endif
+m01
+IF (PADAJUCI[BROJ]<>0)
+   ABRIHT_DOLE
+ENDIF
+;prilaz abrihteru
+If (UNUT<0)
+   G0 X=PREKIDXA
+   Z=ZPOCETAK
+Else
+   G0 Z=ZPOCETAK
+   X=PREKIDXA
+ENDIF
+;start vode
+ZV100(BROJ,1)
+STOPRE
+
+FOR BROJAC=1 TO BROJPROL[BROJ]
+    ;poruka
+    MSG(KOMENTAR_A[broj]<<":"<<"$66005:"<<BROJAC<<"\"<<BROJPROL[BROJ])
+    ;ako se abrihtuje samo desno
+    if ((nacin B_AND 7 ) == 0) gotof desno
+    ;izbor alata levo
+    T=NazivAbriht[Broj] D=DAbriht
+    ;pocetna tacka
+    IF($AA_IW[X]<PODHODX[BROJ])
+      G60 G90 G01 X=UNUT*PODHODX[BROJ] F=BRZA[BROJ]
+    ENDIF
+    ;Spanovanje po z i smanjenje sirine ako se radi i celo
+    if ((Nacin B_AND 6) <> 0)
+       $TC_DP4[BRTOC,DToc]=$TC_DP4[BRTOC,DToc]-SPANZ
+       $TC_TPG5[BRTOC]=$TC_TPG5[BRTOC]-ABS(SPANZ)
+    endif
+    ;TACKA ODSKOKA
+    PREKIDZA=PODHODZ[BRTOC]
+    ;da li radimo samo celo?
+    if((nacin B_AND 7) == 2)
+       G0 G60 G90 Z=PODHODZ[BROJ]
+    else
+       G0 G60 G90 Z=-(PODHODZ[BROJ]+$TC_TPG5[BRTOC])
+    endif
+    STOPRE    
+    ;spanovanje po X i korekcija precnika ako abrihtujemo precnik
+    if ( (Nacin B_AND 5) <> 0)
+       $TC_DP3[BRTOC,DToc]=$TC_DP3[BRTOC,DToc]-SPANX
+    endif
+    ;Postepeno povecanje ugla u pripremi
+    ;UGAOBOKA[BROJ]=UGAOBOKA[BROJ]-SPANZ
+    STOPRE
+    ;span ide
+    Trans X=$TC_DP3[BRTOC,DToc]/2 Z=$TC_DP4[BRTOC,DToc]
+    ;aktiviranje kordinatnog sistema i izbor ciklusa
+    G01 G53 F=BRZA[BROJ]
+    ;ako radimo samo celo
+    if((nacin B_AND 7) == 2)
+       Z=0
+    endif
+    ;na nulu
+    g01 g41 x0
+    ;da li ima cela
+    if ((dubboka[broj]<=0) OR ((Nacin b_and 2) ==0) ) ;nema cela
+       ;da li ima konusa
+       if ( (duzkon[broj]<=0) or (ugaokon[broj]==0) )
+          ;nema konusa - cilindricno do kraja
+          Z=podhodz[broj] X0
+       else
+          ;ima konuse - cilindricni deo kamena do konusa
+         Z=-DUZKON[Broj] X0
+         ;konus do podhoda
+         Z=podhodz[broj] ANG=-unut*UGAOKON[BROJ]
+       endif
+     else ;ima cela
+       ;da li je samo celo
+       if( ( Nacin b_and 7) <> 2) ; nije samo celo
+          ;da li ima konusa
+          if ( (duzkon[broj]<=0) or (ugaokon[broj]==0) )
+             ;nema konusa - cilindricno do kraja
+             Z=0 X0 rnd=RADIUS[Broj]
+          else 
+             ;ima konuse - cilindricni deo kamena do konusa
+             Z=-DUZKON[Broj] X0
+             ;konus i prelazni radijus
+              Z=0 ANG=-unut*UGAOKON[BROJ] rnd=RADIUS[Broj]
+          endif
+       endif ; da nije samo celo
+       ;fazeta i radijus
+       G91 X=-unut*(2*RADIUS[Broj]+FASETA[Broj])
+       ;bok kamena
+       G90 X=-unut*DUBBOKA[Broj] ANG=180+unut*(90-UGAOBOKA[Broj]) RND=3
+       ;izlaz sa radijusom
+       Z=PODHODZ[Broj] 
+    endif
+    ;gore
+    G0 X=unut*PODHODX[Broj] G40
+    STOPRE
+    ;ako se radi samo levo preskoci dalje
+    if ((nacin B_AND 56 ) == 0) gotof petlja
+    ;pocetak desnog abrihtovanja
+    DESNO:STOPRE
+    ;spanovanje po X i korekcija precnika ako se radi precnik
+    if ((Nacin B_AND 40) <> 0)
+       $TC_DP3[BRTOC,DToc2]=$TC_DP3[BRTOC,DToc2]-SPANX
+    endif
+    ;Postepeno povecanje ugla u pripremi
+    ;UGAOBOKA[BROJ]=UGAOBOKA[BROJ]-SPANZ
+    ;Spanovanje po Z i smanjenje sirine ako se radi celo
+   if ((Nacin B_AND 48) <> 0)
+       $TC_DP4[BRTOC,DToc2]=$TC_DP4[BRTOC,DToc2]+SPANZ
+       $TC_TPG5[BRTOC]=$TC_TPG5[BRTOC]-ABS(SPANZ)
+    endif
+    ;TACKA ODSKOKA
+    PREKIDZA=-PODHODZ[BROJ]
+    STOPRE
+    ;span ide
+    Trans X=$TC_DP3[BRTOC,DToc2]/2 Z=$TC_DP4[BRTOC,DToc2]
+    ;izbor alata desno
+    T=NazivAbriht[Broj] D=DAbriht2
+    ;pocetna tacka
+    IF($AA_IW[X]<PODHODX[BROJ])
+      G60 G90 G01 X=UNUT*PODHODX[BROJ] F=BRZA[BROJ]
+    ENDIF
+    ;da li radimo samo celo?
+    if((nacin B_AND 56) == 16)
+       G0 G60 G90 Z=0;PODHODZ[BROJ]
+    else
+       G0 G60 G90 Z=(PODHODZ[Broj]+$TC_TPG5[BRTOC])
+    endif
+    ;aktiviranje kordinatnog sistema i izbor ciklusa
+    G01 G53 F=BRZA[BROJ]
+    ;na nulu
+    g01 g42 x0
+    ;da li ima celo
+    if ((dubboka2[broj]<=0) OR (Nacin b_and 16) ==0) ;nema cela
+       ;da li ima konusa
+       if ( (ugaokon2[broj]<=0) OR (duzkon2[broj]==0) )
+          ;nema ni cela ni konusa - cilindricno do kraja
+          Z=-PodhodZ[Broj] X0
+       else
+          ;ima konusa nema cela -cilindricni deo kamena do konusa
+          Z=DUZKON2[Broj] X0
+          ; konus do kraja
+          Z=-PodhodZ[Broj] ANG=180+unut*UGAOKON2[BROJ]
+       endif
+    else; ima cela
+       ;da li je samo celo
+       if( ( Nacin b_and 7) <> 16) ; nije samo celo
+          ;da li ma konusa
+          if ( (ugaokon2[broj]<=0) OR (duzkon2[broj]==0) )
+             ;ima cela nema konusa - cilindricno do vrha
+             Z=0 X=0 rnd=RADIUS2[Broj]
+          else
+             ;ima konusa i cela - do konusa
+             Z=DUZKON2[Broj] X=0
+             ;konus i prelazni radijus
+             Z=0 ANG=180+unut*UGAOKON2[BROJ] rnd=RADIUS2[Broj]
+          endif
+        endif ; za nije samo celo
+        ;radijus i fazeta
+        G91 X=-unut*(2*RADIUS2[Broj]+FASETA2[Broj]) 
+        ;bok kamena
+        G90 X=-unut*DUBBOKA2[Broj] ANG=180+unut*90+unut*UGAOBOKA2[Broj] RND=3
+        ;izlaz sa boka
+        Z=-PODHODZ[Broj]
+    endif
+    ;povratak gore
+    G0 X=unut*PODHODX[Broj] G40
+    ;dovde se preskace ako je samo levo
+    petlja:
+ENDFOR
+STOPRE
+
+
+;DIAMOF
+MSG("")
+;odlazak
+IF (oblikam_a[broj]==0)
+   G75X0M11
+G75Z0
+ELSE
+   G75M11Z0
+   G75X0
+ENDIF
+
+IF (PADAJUCI[BROJ]<>0)
+   ABRIHT_GORE
+ENDIF
+KRAJ:
+OPERACIJA_BROJ=OPERACIJA_BROJ+1
+CLRINT(8)
+T0 D0
+TRANS
+M17
+
+GRESKA:
+SETAL(66000)
+T0 D0
+TRANS
+M17
+

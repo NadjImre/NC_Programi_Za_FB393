@@ -1,0 +1,57 @@
+proc ms120(string[32] alat,int ivica,real prec_mer,real poz_mer,real duz_mer,real brz_mer,int msonde,int broj_sonde, int korekcija,int kord_system,real doz_greska,int poz_c,real c_mer)
+
+def real izmereno
+def int brsonde
+brsonde=gett(alat)
+g18g500 t=alat d=ivica
+
+stopre
+msg("$66020")
+m=msonde
+if(poz_c<>0)
+  m70
+  G0 z=poz_mer-duz_mer meas=broj_sonde C=IC(360)
+else
+  G0 z=poz_mer-duz_mer meas=broj_sonde
+endif
+IF($AC_MEA[broj_sonde]==1) GOTOF GRESKA
+if(poz_c<>0)
+  G0 C=ACP(C_MER) meas=broj_sonde
+  IF($AC_MEA[broj_sonde]==1) GOTOF GRESKA
+endif
+g0 x=prec_mer meas=broj_sonde
+IF($AC_MEA[broj_sonde]==1) GOTOF GRESKA
+STOPRE
+g1 z=poz_mer+duz_mer f=brz_mer meas=broj_sonde
+IF($AC_MEA[broj_sonde]==0) GOTOF GRESKA
+RAZLIKA=poz_mer-$aa_mw[Z]
+IZMERENO = $AA_MM[z]
+msg("$66021 "<<$aa_mw[Z]<<" $66022 "<<RAZLIKa)
+g1 z=poz_mer-duz_mer F=brz_mer
+msonde=msonde-1
+m=msonde
+G75X0
+IF( (DOZ_GRESKA>0) AND (DOZ_GRESKA<ABS(RAZLIKA))) 
+  SETAL(65012)
+  M00
+  M96
+ENDIF
+
+IF(KOREKCIJA==1)
+  $P_UIFR[KORD_SYSTEM-1,Z,FI]=-RAZLIKA
+  msg("$66023")
+ENDIF
+
+IF(KOREKCIJA==2)
+   $tc_dp5[brsonde,ivica]=IZMERENO-poz_mer
+ENDIF
+m17
+
+greska:
+
+SETAL(65002)
+M00
+M96
+
+m17
+

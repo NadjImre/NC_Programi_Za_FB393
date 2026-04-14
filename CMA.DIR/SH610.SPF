@@ -1,0 +1,7 @@
+PROC SH610
+;FB271 i FB272
+
+MSG("nulti impuls merne glave")
+impuls_glave[0]=$aa_iw[x]
+
+M17

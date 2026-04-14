@@ -1,0 +1,15 @@
+Proc _WHEEL_PROFIL_RIGHT(Real BOK1 ,Real UGAO1 ,Real FAZETA1,Real RADIUS1var ,Real DUZKON1,Real UGAOKON1,Real PODHODXvar,Real PODHODZvar)
+;definition of the right side of the wheele
+
+dubboka2[0]=bok1
+ugaoboka2[0]=ugao1
+faseta2[0]=fazeta1
+radius2[0]=radius1var
+duzkon2[0]=duzkon1
+ugaokon2[0]=ugaokon1
+
+podhodx[0]=podhodxvar
+podhodz[0]=podhodzvar
+
+M17
+

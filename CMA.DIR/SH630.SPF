@@ -1,0 +1,8 @@
+PROC SH630
+;FB274 - jul.2019
+;FB271 i FB272
+
+MSG("drugi impuls merne glave")
+impuls_glave[2]=$aa_iw[x]
+
+M17

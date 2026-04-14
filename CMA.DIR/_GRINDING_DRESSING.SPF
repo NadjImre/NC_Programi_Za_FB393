@@ -1,0 +1,35 @@
+PROC _GRINDING_DRESSING(STRING[32] BRTOC ,INT IZLAZI ,INT NACBRUSVAR ,INT SMER ,REAL PREC0VAR ,REAL PREC1VAR ,REAL POZZ1 ,REAL POZZ2 ,REAL DUZINAKONUSA ,REAL UGAOKONUSA ,REAL VAR15 ,REAL VAR16 ,REAL XSAFE ,REAL ZSAFE,INT DEFKONUSA ,INT OBLIK ,INT BRZINA ,INT HLADJENJEVAR ,STRING[100] PROGRAM_PRILAZ  ,STRING[100] KOMENT )
+
+Def Real Izlaz1, Izlaz2
+
+BRUS[0]=nacbrusvar
+brussmer[0]=smer
+prec[0,0]=prec0var
+prec[0,1]=prec1var
+pozz[0,0]=pozz1
+pozz[0,1]=pozz2
+korx[0]=var15
+korz[0]=var16
+bezprec[0]=xsafe
+bezpoz[0]=zsafe
+oblikam[0]=oblik
+brzkam[0]=brzina
+hladjenje[0]=hladjenjevar
+prog_prilaz[2]=program_prilaz
+komentar[0]=koment
+
+If (NacBrusVar==400)
+
+Izlaz1 = (Izlazi mod 1000) /10
+Izlaz2 = (Trunc(Izlazi /1000) mod 1000) / 10
+Prec[0,0]=Prec[0,0]+2*Izlaz1*tan(UgaoKonusa)
+Prec[0,1]=Prec[0,1]+2*(duzkon[0]-Izlaz2)*tan(UgaoKonusa)
+Pozz[0,0]=Pozz[0,0]-duzkon[0]+Izlaz1
+Pozz[0,1]=Pozz[0,1]-Izlaz2
+
+Endif
+
+stopre
+SP011
+
+M17

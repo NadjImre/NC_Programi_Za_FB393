@@ -1,0 +1,83 @@
+PROC SM300(INT BROJ,INT SVE,INT SMERB,REAL UNUT)
+;sa masine FB290
+;brusenje cela i precnika usecanjem sa mernom glavom
+
+;nulovanje parametara glave
+impuls_glave[3]=0
+impuls_glave[2]=0
+impuls_glave[1]=0
+impuls_glave[0]=0   
+
+;merna glava napred
+M=mer_brus[broj]
+
+ZV400(BROJ)
+ZV500(BROJ,2*UNUT,SMERB,BROB[BROJ,3],SVE)
+
+SETINT(8) PRIO=1 SH601
+
+R075=XFINO ;pomocni parametar koristi se pri brusenju mernom glavom
+
+GRUBO:
+msg("$66001") ;grubo brusenje
+;drugi impuls impuls na interapt 3
+SETINT(3) PRIO=1 SH630
+;broj obraja za grubo
+S=BROB[BROJ,2]
+;grubo brusenje
+G1 X=sve*PREC[BROJ,0] Z=POZZ[BROJ,0] F=BRZU[BROJ,2]
+;ne pratimo vise impuls dva
+ClrInt(3)
+;izbrusavanje posle grubog
+G04 F=IZBR[BROJ,2] ;istrcavanje
+G1 X=sve*PREC[BROJ,0] F=BRZU[BROJ,2];PRECNIK DO KRAJA
+STOPRE
+
+CISTO:
+msg("$66002") ;fino brusenje
+;prvi impuls na interapt dva 
+SETINT(2) PRIO=1 SH620
+;broj obrtaja fino
+S=BROB[BROJ,1]
+;brusenje fino
+G01 Z=POZZ[BROJ,0] F=BRZU[BROJ,1]
+;ne pratimo vise impuls jedan
+ClrInt(2)
+;izbrusevanje posle finog
+G04 F=IZBR[BROJ,1]
+STOPRE
+
+FINO:
+msg("$66003") ;zavrsno brusenje
+;nulti impuls na interapt 1
+SETINT(1) PRIO=1 SH610
+;broj obrtaja zavrsno
+S=BROB[BROJ,0]
+;brusenje zavrsno
+G01  Z=POZZ[BROJ,0] F=BRZU[BROJ,0]
+;ne pratimo vise prvi impuls
+Clrint(1)
+STOPRE
+;nulti impuls na izbrusavanju
+;SETINT(1) PRIO=1 SH610
+;S=BROB[BROJ,0]
+;G01 X=XFINO Z=ZFINO F=BRZU[BROJ,0]
+;izbrusavanje
+;G04 F=IZBR[BROJ,0]
+;ne partimo vise nulti impuls
+;ClrInt(1)
+STOPRE
+
+KRAJ:
+
+If((Mer_Brus_Z[broj]==0) AND (IMPULS_GLAVE[0]<>0))
+  $P_UIFR[KORDSYS[Broj]-1,X,TR]=$P_UIFR[KORDSYS[Broj]-1,X,TR]+0.5*(Impuls_Glave[0]-Prec[Broj,0])
+  msg("$66023")
+Endif
+
+G01 X=PREKIDX Z=PREKIDZ F=BRZU[BROJ,3] 
+msg("")
+;GLAVA_NAZAD
+
+M17
+

@@ -1,0 +1,12 @@
+Proc _WHEEL_PROFIL_RIGHT2(Real BOK1 ,Real UGAO1 ,Real FAZETA1,Real RADIUS1var ,Real DUZKON1,Real UGAOKON1,Real PODHODXvar,Real PODHODZvar, Real Dub21, Real KonusX, Real KonusZ, Real UgaoTocVar)
+;definisen of the right side of the wheel - with new profile and support for angle wheel
+
+_WHEEL_PROFIL_RIGHT(BOK1, UGAO1, FAZETA1, RADIUS1var, DUZKON1, UGAOKON1, PODHODXvar, PODHODZvar)
+
+kor_kam_x2[0]=KonusX
+kor_kam_z2[0]=KonusZ
+sirboka2[0]=Dub21
+UgaoToc[0]=UgaoTocVar
+
+M17
+

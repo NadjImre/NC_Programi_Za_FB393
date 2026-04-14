@@ -1,0 +1,40 @@
+TEST=1
+
+_APPROACH("KRUG_DESNI",1,200,3,0,0,0,0,0,0,0)
+
+
+;NCG#rezimi2#crezimi2.com#NCCODE1#*NCG;*RO*;*HD*
+;#####1#3#4#4#2#2#2#2#2#3#4#4##4#5#5##2#2#2##1#1#1##1#1#1##2#2#2##2#2#2##2#2#2##1#1#1#0#*NCG;*RO*;*HD*
+_SPEEDS(4,0.4,0.05,0.01,70,70,70,70,60,0.5,0.02,0.01,0.01,0.005,0.002)
+_FEEDS(30,20,10,0,2,6,0,0,0,-2,-2,-2,-2,-2,-2,-1,-1,-1,0,0,0,"")
+;#END#*NCG;*RO*;*HD*
+
+
+
+;NCG#brusenje2#cbrusenje2.com#NCCODE2#*NCG;*RO*;*HD*
+;#10#1#3#1#2#4#5#1#1#1#1##1##1#1#2#2#1#1#16##*NCG;*RO*;*HD*
+_GRINDING("KRUG_DESNI",1,320,0,70,70.5,-0.25,0,0,0,0,0,3,0,30,13, 0, 0,"CELO_DESNI KAMEN")
+;#END#*NCG;*RO*;*HD*
+
+M17
+
+T0D0X0G53
+
+m17
+
+
+;NCG#brusenjeMG#cbrusenje2.com#NCCODE2#*NCG;*RO*;*HD*
+;#5#1#3#1#4#4#5#1#2#1#1##1##1#1#1#1#2#2#1#1#11##*NCG;*RO*;*HD*
+_GRINDING_WITH_MEASURING("KAMEN",1,304,0,1.86,1.98,-0.35,5,24,0,0,0,0,0,2,0,30,12, 0, 0,"MERNA GLAVA")
+;#END#*NCG;*RO*;*HD*
+
+
+
+;NCG#brusenje2#cbrusenje2.com#NCCODE2#*NCG;*RO*;*HD*
+;#5#1#3#1#5#4#4#1#1#1#1##1##1#1#2#2#1#1#0##*NCG;*RO*;*HD*
+_GRINDING("KAMEN",1,100,0,1.884,2.51,2.04,0,0,0,0,0,2,0,30,12, 0, 0,"")
+;#END#*NCG;*RO*;*HD*
+
+
+
+

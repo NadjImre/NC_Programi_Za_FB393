@@ -1,0 +1,86 @@
+PROC SH820 (INT BROJ, INT SVE, INT SMERB, real UNUT)
+DEF INT PRAVAC
+;potprogram za reznje navoja OSCILACIJAM
+;sa masine FB290
+DEF INT MM,JJ
+DEF REAL DD,izbrus,DELTAC
+;prilaz i start kamena
+ZV400(broj)
+ZV500(BROJ,2*UNUT,0,0,SVE)
+;prilaz i start kamena
+STOPRE
+;prekid
+SETINT(8) PRIO=1 SH602
+;podesavanje promenljivih
+MM=0 ; strana brusenja
+JJ=2 ; faza brusenja
+DD=DODB[broj,jj] ; dodatak brusenja
+DELTAC=abs(POZZ[broj,1]-POZZ[broj,0])*360/KORAK_N[BROJ]
+;za pracenje
+G0 XV=DD
+;glavna petlja
+FAZA:
+;broj izbrusavanja za fazu
+    izbrus = izbr[broj,jj];
+;poruka ako je faza grubo brušenje
+    if (JJ==2) 
+	   MSG("$66001"<<"-"<<komentar[broj]) ;grubo brusenje
+	endif
+;poruka ako je faza fino brusenje
+	if (JJ==1)
+	   MSG("$66002"<<"-"<<komentar[broj]) ;fino brusenje
+	endif
+;poruka ako je faza zavrsno brusenje
+	if (JJ==0)
+	   MSG("$66003"<<"-"<<komentar[broj]) ;zavrsno brusenje
+	endif 
+;petlja za fazu brusenja
+PROLAZ:
+;ako je broj izbrusavanja pao na nulu kraj faze brusenja
+    if (izbrus< 0) gotof izlaz
+;spanujemo
+    DD = DD - KORAK[broj,jj]
+;provera u kojoj smo fazi	
+	if (jj<=0)
+;ako je zavrsno
+	   if (dd<=0)
+;ako je dodatak ispod nule
+	       dd=0
+;izjednaci sa nulom i smanji broj izbrusavanja
+		   Izbrus = izbrus -1
+		endif
+	else
+;ako je faza nije zavrsno brusenje
+	   if (dd<=DODB[broj,jj-1])
+; i ako je dodatak manji o dodatka za sledecu fazu
+;stavi dodatak na dodatak za sledecu fazu 
+	      dd=dodB[broj,jj-1]
+;i smanji preostali broj izbrusavanja za jedan
+		  izbrus=izbrus-1
+		endif
+	endif
+;spanovanje
+    G1 X=PREC[broj,0]+2*UNUT*DD XV=2*UNUT*DD F=BRZU[BROJ,3]
+;promeni mm
+	MM=(MM+1) MOD 2	
+;pređi na suprotnu stranu sa kamenom
+    G1 X=SVE*PREC[broj,1]+2*UNUT*DD Z=POZZ[broj,1] F=BRZO[Broj,jj] C=IC(DELTAC)
+;odmicanje
+    G01 X=SVE*PREC[broj,1]+2*unut*DODB[broj,3] XV=2*unut*DODB[BROJ,3] F=BRZU[BROJ,3]
+;zauzmi pocetnu poziciju
+    G0 X=SVE*PREC[broj,0]+2*unut*DODB[broj,3] Z=POZZ[broj,0] C=acp(0)
+;sledeći prolaz
+gotob PROLAZ
+IZLAZ:
+STOPRE
+;smanji fazu za 1
+JJ=JJ-1
+;proveri da li ima još brusenja 
+if (jj>=0) gotob FAZA
+;ako nema kraj
+KRAJ:
+;brisemo poruku
+msg("")
+;i zavrsavamo
+
+M17
